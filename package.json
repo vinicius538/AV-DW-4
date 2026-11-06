@@ -1,0 +1,25 @@
+{
+  "name": "treinos-api",
+  "version": "1.0.0",
+  "description": "API REST de treinos esportivos com Sequelize + MySQL",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "sequelize-cli db:migrate",
+    "seed": "sequelize-cli db:seed:all",
+    "test:api": "node scripts/testes.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "mysql2": "^3.24.6",
+    "sequelize": "^6.37.8",
+    "swagger-ui-express": "^5.0.1"
+  },
+  "devDependencies": {
+    "sequelize-cli": "^6.6.5"
+  }
+}
