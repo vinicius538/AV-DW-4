@@ -1,18 +1,32 @@
 const { Configuracao } = require('../models');
-const { AppError } = require('./erros');
+const AppError = require('../utils/AppError');
+const { lerData, exigirCorpo } = require('../utils/validacao');
+
+// O sistema mantém um único registro de configuração (o limite em vigor).
+async function obterConfiguracao() {
+  return Configuracao.findOne({ order: [['id', 'ASC']] });
+}
 
 async function consultarConfiguracao() {
-  const c = await Configuracao.findOne({ order: [['id', 'DESC']] });
-  if (!c) throw new AppError(404, 'Configuração ainda não cadastrada');
-  return c;
+  const configuracao = await obterConfiguracao();
+  if (!configuracao) throw new AppError(404, 'Limite semanal ainda não configurado.');
+  return configuracao;
 }
 
-// Mantém um único registro vigente: cria se não existir, senão atualiza.
-async function salvarConfiguracao({ cargaMaximaSemanal, dataVigencia }) {
-  if (cargaMaximaSemanal === undefined) throw new AppError(400, 'cargaMaximaSemanal é obrigatória');
-  const atual = await Configuracao.findOne({ order: [['id', 'DESC']] });
-  const dados = { cargaMaximaSemanal, dataVigencia: dataVigencia || null };
-  return atual ? atual.update(dados) : Configuracao.create(dados);
+async function salvarConfiguracao(corpo) {
+  const { cargaMaximaSemanal, dataVigencia } = exigirCorpo(corpo);
+  if (!Number.isFinite(cargaMaximaSemanal) || cargaMaximaSemanal <= 0
+      || cargaMaximaSemanal > 99999999) {
+    throw new AppError(400, 'cargaMaximaSemanal deve ser um número maior que zero.');
+  }
+  const dados = { cargaMaximaSemanal };
+  if (dataVigencia !== undefined) {
+    dados.dataVigencia = dataVigencia === null ? null : lerData(dataVigencia, 'dataVigencia');
+  }
+
+  const atual = await obterConfiguracao();
+  if (atual) return { criada: false, configuracao: await atual.update(dados) };
+  return { criada: true, configuracao: await Configuracao.create(dados) };
 }
 
-module.exports = { consultarConfiguracao, salvarConfiguracao };
+module.exports = { obterConfiguracao, consultarConfiguracao, salvarConfiguracao };

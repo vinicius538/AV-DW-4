@@ -1,19 +1,20 @@
 {
   "name": "treinos-api",
   "version": "1.0.0",
-  "description": "API REST de treinos esportivos com Sequelize + MySQL",
-  "main": "index.js",
+  "description": "API de treinos esportivos com carga e risco de sobrecarga (Express + Sequelize + MySQL)",
+  "main": "src/server.js",
+  "private": true,
   "scripts": {
     "start": "node src/server.js",
-    "migrate": "sequelize-cli db:migrate",
-    "seed": "sequelize-cli db:seed:all",
-    "test:api": "node scripts/testes.js"
+    "db:create": "sequelize-cli db:create",
+    "db:migrate": "sequelize-cli db:migrate",
+    "db:seed": "sequelize-cli db:seed:all",
+    "db:setup": "npm run db:create && npm run db:migrate && npm run db:seed",
+    "db:undo": "sequelize-cli db:seed:undo:all && sequelize-cli db:migrate:undo:all",
+    "test": "node tests/api.test.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
-    "dotenv": "^18.0.9",
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "mysql2": "^3.24.6",
     "sequelize": "^6.37.8",

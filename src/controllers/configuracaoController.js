@@ -1,9 +1,20 @@
-const svc = require('../services/configuracaoService');
-const { tratarErro } = require('../middlewares/tratarErro');
+const service = require('../services/configuracaoService');
 
-exports.consultar = async (req, res) => {
-  try { res.status(200).json(await svc.consultarConfiguracao()); } catch (e) { tratarErro(res, e); }
-};
-exports.salvar = async (req, res) => {
-  try { res.status(200).json(await svc.salvarConfiguracao(req.body)); } catch (e) { tratarErro(res, e); }
-};
+async function consultar(req, res, next) {
+  try {
+    res.status(200).json(await service.consultarConfiguracao());
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+async function salvar(req, res, next) {
+  try {
+    const { criada, configuracao } = await service.salvarConfiguracao(req.body);
+    res.status(criada ? 201 : 200).json(configuracao);
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+module.exports = { consultar, salvar };

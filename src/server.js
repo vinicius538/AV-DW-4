@@ -1,17 +1,17 @@
-require('dotenv').config();
 const app = require('./app');
 const { sequelize } = require('./models');
 
 const PORT = process.env.PORT || 3000;
 
-(async () => {
+async function iniciar() {
   try {
-    await sequelize.authenticate();
-    console.log('Conectado ao MySQL.');
-    app.listen(PORT, () => console.log(`API em http://localhost:${PORT}  |  Swagger em /docs`));
-  } catch (err) {
-    // não imprime credenciais
-    console.error('Falha ao conectar ao banco:', err.name);
-    process.exit(1);
+    await sequelize.authenticate(); // as tabelas são criadas pelas migrations, não por sync()
+    console.log('Conexão com o MySQL estabelecida.');
+  } catch (erro) {
+    // A API sobe mesmo assim e responde 500 genérico até o banco voltar.
+    console.error(`Falha ao conectar no MySQL (${erro.name}). Confira o arquivo .env.`);
   }
-})();
+  app.listen(PORT, () => console.log(`API em http://localhost:${PORT} | Swagger em http://localhost:${PORT}/api-docs`));
+}
+
+iniciar();

@@ -1,6 +1,11 @@
-const svc = require('../services/relatorioService');
-const { tratarErro } = require('../middlewares/tratarErro');
+const service = require('../services/relatorioService');
 
-exports.semanal = async (req, res) => {
-  try { res.status(200).json(await svc.gerarRelatorioSemanal(req.query.data)); } catch (e) { tratarErro(res, e); }
-};
+async function semanal(req, res, next) {
+  try {
+    res.status(200).json(await service.gerarRelatorioSemanal(req.query.data));
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+module.exports = { semanal };

@@ -1,18 +1,17 @@
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const routes = require('./routes');
-const openapi = require('./docs/openapi');
+const documento = require('./docs/openapi');
+const { rotaNaoEncontrada, tratarErros } = require('./middlewares/erros');
 
 const app = express();
+app.disable('x-powered-by');
 app.use(express.json());
-app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
+
+app.get('/', (req, res) => res.json({ mensagem: 'API de treinos no ar.', documentacao: '/api-docs' }));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(documento));
 app.use(routes);
-app.use((req, res) => res.status(404).json({ erro: 'Rota não encontrada' }));
-// JSON malformado e demais erros não tratados
-app.use((err, req, res, next) => {
-  if (err.type === 'entity.parse.failed') return res.status(400).json({ erro: 'JSON inválido' });
-  console.error('[ERRO]', err.name);
-  res.status(500).json({ erro: 'Erro interno do servidor' });
-});
+app.use(rotaNaoEncontrada);
+app.use(tratarErros);
 
 module.exports = app;

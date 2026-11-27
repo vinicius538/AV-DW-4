@@ -1,23 +1,25 @@
-const router = require('express').Router();
-const j = require('../controllers/jogadorController');
-const t = require('../controllers/treinoController');
-const c = require('../controllers/configuracaoController');
-const r = require('../controllers/relatorioController');
+const { Router } = require('express');
+const jogadores = require('../controllers/jogadorController');
+const configuracao = require('../controllers/configuracaoController');
+const treinos = require('../controllers/treinoController');
+const relatorios = require('../controllers/relatorioController');
 
-router.post('/jogadores', j.cadastrarJogador);
-router.get('/jogadores', j.listarJogadores);
-router.get('/jogadores/:id', j.consultarJogador);
-router.put('/jogadores/:id', j.atualizarJogador);
-router.patch('/jogadores/:id/desativar', j.desativarJogador);
+const router = Router();
 
-router.get('/configuracao', c.consultar);
-router.put('/configuracao', c.salvar);
+router.post('/jogadores', jogadores.criar);
+router.get('/jogadores', jogadores.listar);
+router.get('/jogadores/:id', jogadores.consultar);
+router.put('/jogadores/:id', jogadores.atualizar);
+router.patch('/jogadores/:id/desativar', jogadores.desativar);
 
-router.post('/treinos', t.registrarTreino);
-router.get('/treinos', t.listarTreinos);
-router.get('/treinos/jogador/:id', t.treinosDoJogador);
-router.delete('/treinos/:codigo', t.excluirTreino);
+router.get('/configuracao', configuracao.consultar);
+router.put('/configuracao', configuracao.salvar);
 
-router.get('/relatorios/semanal', r.semanal);
+router.post('/treinos', treinos.criar);
+router.get('/treinos', treinos.listar);
+router.get('/treinos/jogador/:id', treinos.listarPorJogador);
+router.delete('/treinos/:codigo', treinos.excluir);
+
+router.get('/relatorios/semanal', relatorios.semanal);
 
 module.exports = router;

@@ -1,18 +1,44 @@
-const svc = require('../services/jogadorService');
-const { tratarErro } = require('../middlewares/tratarErro');
+const service = require('../services/jogadorService');
 
-exports.cadastrarJogador = async (req, res) => {
-  try { res.status(201).json(await svc.cadastrarJogador(req.body)); } catch (e) { tratarErro(res, e); }
-};
-exports.listarJogadores = async (req, res) => {
-  try { res.status(200).json(await svc.listarJogadores(req.query)); } catch (e) { tratarErro(res, e); }
-};
-exports.consultarJogador = async (req, res) => {
-  try { res.status(200).json(await svc.consultarJogador(req.params.id)); } catch (e) { tratarErro(res, e); }
-};
-exports.atualizarJogador = async (req, res) => {
-  try { res.status(200).json(await svc.atualizarJogador(req.params.id, req.body)); } catch (e) { tratarErro(res, e); }
-};
-exports.desativarJogador = async (req, res) => {
-  try { res.status(200).json(await svc.desativarJogador(req.params.id)); } catch (e) { tratarErro(res, e); }
-};
+// Cada controller usa try/catch e repassa o erro ao tratador central (next).
+async function criar(req, res, next) {
+  try {
+    res.status(201).json(await service.cadastrarJogador(req.body));
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+async function listar(req, res, next) {
+  try {
+    res.status(200).json(await service.listarJogadores());
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+async function consultar(req, res, next) {
+  try {
+    res.status(200).json(await service.buscarJogador(req.params.id));
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+async function atualizar(req, res, next) {
+  try {
+    res.status(200).json(await service.atualizarJogador(req.params.id, req.body));
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+async function desativar(req, res, next) {
+  try {
+    res.status(200).json(await service.desativarJogador(req.params.id));
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+module.exports = { criar, listar, consultar, atualizar, desativar };
